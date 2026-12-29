@@ -34,3 +34,6 @@ test-output/
 .idea/*
 !.idea/runConfigurations
 !.idea/runConfigurations/**
+
+# IntelliJ project files created under the kernel module
+kernel/.idea/
