@@ -50,7 +50,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.crypto.KeyGenerator;
 import javax.crypto.KeyGeneratorSpi;
 import javax.crypto.SecretKey;
 import javax.security.auth.x500.X500Principal;
@@ -96,7 +95,7 @@ public class PKCS11KeyStoreImplTest {
 
         pkcs11KeyStore = new PKCS11KeyStoreImpl(buildParams("changeit", true));
         certificateParameters = new CertificateParameters("commonName", "organizationalUnit", "organization", "location",
-                "state", "country", LocalDateTime.now(), LocalDateTime.now().plusDays(30));
+                "state", "IN", LocalDateTime.now(), LocalDateTime.now().plusDays(30));
     }
 
     @After
@@ -482,12 +481,9 @@ public class PKCS11KeyStoreImplTest {
     }
 
     @Test(expected = io.mosip.kernel.core.exception.NoSuchAlgorithmException.class)
-    public void shouldPropagateSymmetricKeyGenerationErrors() throws Exception {
-        try (MockedStatic<KeyGenerator> keyGeneratorStatic = Mockito.mockStatic(KeyGenerator.class)) {
-            keyGeneratorStatic.when(() -> KeyGenerator.getInstance(Mockito.anyString(), Mockito.any(Provider.class)))
-                    .thenThrow(new java.security.NoSuchAlgorithmException("boom"));
-            ReflectionTestUtils.invokeMethod(pkcs11KeyStore, "generateSymmetricKey");
-        }
+    public void shouldPropagateSymmetricKeyGenerationErrors() {
+        ReflectionTestUtils.setField(pkcs11KeyStore, "symmetricKeyAlgorithm", "NO_SUCH_SYM_ALG");
+        ReflectionTestUtils.invokeMethod(pkcs11KeyStore, "generateSymmetricKey");
     }
 
     private void generateSelfSignedCertificate(String alias) {
