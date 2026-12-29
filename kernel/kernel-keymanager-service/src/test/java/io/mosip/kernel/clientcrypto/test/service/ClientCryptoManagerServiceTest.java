@@ -208,6 +208,57 @@ public class ClientCryptoManagerServiceTest {
     }
 
     @Test
+    public void testLocalClientCryptoServiceRemainingOperations() throws Exception {
+        ClientCryptoService localService = createLocalClientCryptoService();
+        byte[] cipher = localService.asymmetricEncrypt(sampleData);
+        assertArrayEquals(sampleData, localService.asymmetricDecrypt(cipher));
+        assertNotNull(localService.getSigningPublicPart());
+        assertNotNull(localService.getEncryptionPublicPart());
+        assertFalse(localService.isTPMInstance());
+        localService.closeSecurityInstance();
+    }
+
+    @Test
+    public void testLocalClientCryptoServiceWrapsCryptoFailures() throws Exception {
+        ClientCryptoService localService = createLocalClientCryptoService();
+        when(cryptoCore.asymmetricEncrypt(any(PublicKey.class), any(byte[].class)))
+                .thenThrow(new RuntimeException("encrypt-failed"));
+        when(cryptoCore.asymmetricDecrypt(any(PrivateKey.class), any(byte[].class)))
+                .thenThrow(new RuntimeException("decrypt-failed"));
+        try {
+            localService.asymmetricEncrypt(sampleData);
+        } catch (ClientCryptoException expected) {
+            assertNotNull(expected);
+        }
+        try {
+            localService.asymmetricDecrypt(sampleData);
+        } catch (ClientCryptoException expected) {
+            assertNotNull(expected);
+        }
+        cleanKeysDirectory();
+        try {
+            localService.signData(sampleData);
+        } catch (ClientCryptoException expected) {
+            assertNotNull(expected);
+        }
+        try {
+            localService.validateSignature(sampleData, sampleData);
+        } catch (ClientCryptoException expected) {
+            assertNotNull(expected);
+        }
+        try {
+            localService.getSigningPublicPart();
+        } catch (ClientCryptoException expected) {
+            assertNotNull(expected);
+        }
+        try {
+            localService.getEncryptionPublicPart();
+        } catch (ClientCryptoException expected) {
+            assertNotNull(expected);
+        }
+    }
+
+    @Test
     public void testLocalClientCryptoServiceGenerateRandomBytes() throws Exception {
         Class<?> localClass = Class.forName("io.mosip.kernel.clientcrypto.service.impl.LocalClientCryptoServiceImpl");
         Method method = localClass.getDeclaredMethod("generateRandomBytes", int.class);

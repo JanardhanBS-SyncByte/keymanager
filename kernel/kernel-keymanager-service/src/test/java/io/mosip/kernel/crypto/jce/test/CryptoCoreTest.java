@@ -205,6 +205,41 @@ public class CryptoCoreTest {
 	}
 
 	@Test
+	public void testAsymmetricDecryptPkcs11Path() {
+		byte[] encryptedData = cryptoCore.asymmetricEncrypt(rsaPair.getPublic(), data);
+		Object originalType = ReflectionTestUtils.getField(cryptoCore, "keystoreType");
+		ReflectionTestUtils.setField(cryptoCore, "keystoreType", "PKCS11");
+		try {
+			assertThat(cryptoCore.asymmetricDecrypt(rsaPair.getPrivate(), encryptedData), isA(byte[].class));
+			assertThat(cryptoCore.asymmetricDecrypt(rsaPair.getPrivate(), rsaPair.getPublic(), encryptedData),
+					isA(byte[].class));
+			assertThat(cryptoCore.asymmetricDecrypt(rsaPair.getPrivate(), rsaPair.getPublic(), encryptedData, null),
+					isA(byte[].class));
+		} finally {
+			ReflectionTestUtils.setField(cryptoCore, "keystoreType", originalType);
+		}
+	}
+
+	@Test
+	public void testSymmetricEncryptWithoutAadAndNullIv() throws java.security.NoSuchAlgorithmException {
+		SecretKeySpec secretKeySpec = setSymmetricUp(32, "AES");
+		byte[] encrypted = cryptoCore.symmetricEncrypt(secretKeySpec, data, (byte[]) null);
+		assertThat(cryptoCore.symmetricDecrypt(secretKeySpec, encrypted, (byte[]) null), isA(byte[].class));
+		assertThat(cryptoCore.symmetricEncrypt(secretKeySpec, data, null, MOCKAAD.getBytes()), isA(byte[].class));
+	}
+
+	@Test(expected = InvalidKeyException.class)
+	public void testAsymmetricDecryptPkcs11InvalidData() {
+		Object originalType = ReflectionTestUtils.getField(cryptoCore, "keystoreType");
+		ReflectionTestUtils.setField(cryptoCore, "keystoreType", "PKCS11");
+		try {
+			cryptoCore.asymmetricDecrypt(rsaPair.getPrivate(), new byte[256]);
+		} finally {
+			ReflectionTestUtils.setField(cryptoCore, "keystoreType", originalType);
+		}
+	}
+
+	@Test
 	public void testAESSymmetricDecrypt() throws java.security.NoSuchAlgorithmException {
 		SecretKeySpec secretKeySpec = setSymmetricUp(32, "AES");
 		byte[] encryptedData = cryptoCore.symmetricEncrypt(secretKeySpec, data, MOCKAAD.getBytes());

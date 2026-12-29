@@ -935,7 +935,7 @@ public class SignatureServiceImpl implements SignatureService, SignatureServicev
     }
 
     private PublicKey decodePublicKey(String algo, String b64Url) throws GeneralSecurityException {
-        byte[] raw = B64_DEC.get().decode(b64Url);
+        byte[] raw = java.util.Base64.getUrlDecoder().decode(b64Url);
         X509EncodedKeySpec spec = new X509EncodedKeySpec(raw);
         return switch (algo) {
             case "RSA" -> KF_RSA.get().generatePublic(spec);

@@ -57,6 +57,8 @@ public class KeymanagerServiceImplTest {
 
     @Before
     public void setUp() {
+        keyStoreRepository.deleteAll();
+        keyAliasRepository.deleteAll();
         KeyPairGenerateRequestDto keyPairGenRequestDto = new KeyPairGenerateRequestDto();
         keyPairGenRequestDto.setApplicationId("ROOT");
         keyPairGenRequestDto.setReferenceId("");

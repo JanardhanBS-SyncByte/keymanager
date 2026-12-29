@@ -14,7 +14,23 @@
 	<artifactId>kernel-keymanager-service</artifactId>
 	<version>1.5.1-SNAPSHOT</version>
 	<name>kernel-keymanager-service</name>
-	<description>Mosip commons project </description>
+	<description>
+		MOSIP Kernel Key Manager REST service. Port 8088, servlet context /v1/keymanager.
+		Manages the Root / Module / Base key hierarchy, partner and CA certificates,
+		and the Cryptomanager, Signature, ZK Crypto, and Token-ID APIs used by
+		Registration, IDA, Packet Manager, and Datashare.
+		Private Root and Module keys stay in the HSM; Base keys are stored wrapped
+		in keymgr.key_store. PKCS#11, PKCS12, JCE, and OFFLINE keystores are supported.
+		Optional post-quantum APIs under /pqc are enabled with
+		mosip.kernel.keymanager.pqc.enabled=true. Default encryption is the hybrid
+		ML-KEM-1024 + ECDH-P384 suite; default signatures are ML-DSA-87. Private PQC
+		keys are sealed with an AES-256 wrapping key that remains in the keystore,
+		or held inside a TokenKeyStore. Legacy RSA envelopes can be migrated with
+		/pqc/migrate. Schema table: keymgr.pqc_key_store.
+		Stack: Java 21, Spring Boot 4.1.1, Bouncy Castle 1.87, PostgreSQL / H2.
+		git-commit-id-plugin writes service-git.properties into the jar.
+		Copyright (c) 2018-2026 MOSIP. License: MPL-2.0.
+	</description>
 	<url>https://github.com/mosip/keymanager</url>
 
 	<properties>
@@ -47,11 +63,12 @@
 		<net.java.dev.jna.version>5.13.0</net.java.dev.jna.version>
 		<spring.boot.maven.plugin>4.1.1</spring.boot.maven.plugin>
 		<jacoco.maven.plugin.version>0.8.11</jacoco.maven.plugin.version>
+		<jacoco.pqc.coverage.ratio>0.90</jacoco.pqc.coverage.ratio>
 		<junit.version>4.13.2</junit.version>
 		<postgresql.version>42.7.3</postgresql.version>
 		<springdoc.openapi.starter.webmvc.ui.version>3.1.1</springdoc.openapi.starter.webmvc.ui.version>
-		<bcprov.jdk18on.version>1.85.2</bcprov.jdk18on.version>
-		<bcpkix.jdk18on.version>1.85</bcpkix.jdk18on.version>
+		<bcprov.jdk18on.version>1.87</bcprov.jdk18on.version>
+		<bcpkix.jdk18on.version>1.87</bcpkix.jdk18on.version>
 		<cose.java.version>1.1.0</cose.java.version>
 		<cbor.version>1.19</cbor.version>
 	</properties>
@@ -394,7 +411,7 @@
 			<plugin>
 				<groupId>pl.project13.maven</groupId>
 				<artifactId>git-commit-id-plugin</artifactId>
-				<version>3.0.1</version>
+				<version>4.9.10</version>
 				<executions>
 					<execution>
 						<id>get-the-git-infos</id>
@@ -406,13 +423,14 @@
 				</executions>
 				<configuration>
 					<generateGitPropertiesFile>true</generateGitPropertiesFile>
-					<generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+					<generateGitPropertiesFilename>${project.build.outputDirectory}/service-git.properties</generateGitPropertiesFilename>
+					<failOnNoGitDirectory>false</failOnNoGitDirectory>
 					<includeOnlyProperties>
 						<includeOnlyProperty>^git.build.(time|version)$</includeOnlyProperty>
 						<includeOnlyProperty>^git.commit.id.(abbrev|full)$</includeOnlyProperty>
 					</includeOnlyProperties>
 					<commitIdGenerationMode>full</commitIdGenerationMode>
-					<dotGitDirectory>${project.basedir}/.git</dotGitDirectory>
+					<useNativeGit>true</useNativeGit>
 					<!-- <format>json</format> -->
 				</configuration>
 			</plugin>
@@ -445,6 +463,38 @@
 						<goals>
 							<goal>report</goal>
 						</goals>
+					</execution>
+					<execution>
+						<id>pqc-coverage-check</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<includes>
+								<include>io/mosip/kernel/keymanagerservice/pqc/**</include>
+							</includes>
+							<excludes>
+								<exclude>io/mosip/kernel/keymanagerservice/pqc/PqcConfig.class</exclude>
+							</excludes>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>${jacoco.pqc.coverage.ratio}</minimum>
+										</limit>
+										<limit>
+											<counter>INSTRUCTION</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>${jacoco.pqc.coverage.ratio}</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>

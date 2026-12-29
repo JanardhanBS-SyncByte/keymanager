@@ -34,6 +34,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 import javax.crypto.KeyGenerator;
+import javax.crypto.KeyGeneratorSpi;
 import javax.crypto.SecretKey;
 import javax.security.auth.x500.X500Principal;
 
@@ -588,7 +589,7 @@ public class PKCS11KeyStoreImpl implements ECKeyStore {
 
 	private SecretKey generateSymmetricKey() {
 		try {
-			KeyGenerator generator = KeyGenerator.getInstance(symmetricKeyAlgorithm, provider);
+			KeyGenerator generator = keyGenerator(symmetricKeyAlgorithm, provider);
 			generator.init(symmetricKeyLength, secureRandom);
 			long startTime = System.currentTimeMillis();
 			SecretKey secretKey = generator.generateKey();
@@ -600,6 +601,40 @@ public class PKCS11KeyStoreImpl implements ECKeyStore {
 					KeyGeneratorExceptionConstant.MOSIP_NO_SUCH_ALGORITHM_EXCEPTION.getErrorMessage(), e);
 		}
 
+	}
+
+	/**
+	 * Builds a KeyGenerator from the already selected PKCS#11 provider.
+	 * JCE jar authentication cannot verify an unsigned or directory-loaded provider,
+	 * so the SPI is taken from the provider that this keystore already installed.
+	 */
+	private static KeyGenerator keyGenerator(String algorithm, Provider provider)
+			throws java.security.NoSuchAlgorithmException {
+		Provider.Service service = provider.getService("KeyGenerator", algorithm);
+		if (service == null) {
+			throw new java.security.NoSuchAlgorithmException(algorithm + " KeyGenerator not available");
+		}
+		try {
+			Object instance = service.newInstance(null);
+			if (instance instanceof KeyGenerator generator) {
+				return generator;
+			}
+			if (instance instanceof KeyGeneratorSpi spi) {
+				return new ProviderKeyGenerator(spi, provider, algorithm);
+			}
+			throw new java.security.NoSuchAlgorithmException(algorithm + " KeyGenerator not available");
+		} catch (java.security.NoSuchAlgorithmException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new java.security.NoSuchAlgorithmException(algorithm + " KeyGenerator not available", e);
+		}
+	}
+
+	/** KeyGenerator bound to a provider SPI without a second JCE provider lookup. */
+	private static final class ProviderKeyGenerator extends KeyGenerator {
+		private ProviderKeyGenerator(KeyGeneratorSpi spi, Provider provider, String algorithm) {
+			super(spi, provider, algorithm);
+		}
 	}
 
 	@Override

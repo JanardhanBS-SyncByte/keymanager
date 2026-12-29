@@ -915,6 +915,31 @@ public class SignatureServiceTest {
     }
 
     @Test
+    public void testValidateSignatureSuccessAndFailure() {
+        KeyPairGenerateRequestDto keyPairGenRequestDto = new KeyPairGenerateRequestDto();
+        keyPairGenRequestDto.setApplicationId("KERNEL");
+        keyPairGenRequestDto.setReferenceId("SIGN");
+        keymanagerService.generateMasterKey("CSR", keyPairGenRequestDto);
+
+        SignRequestDto signRequestDto = new SignRequestDto();
+        signRequestDto.setData("eyAibW9kdWxlIjogImtleW1hbmFnZXIiLCAicHVycG9zZSI6ICJ0ZXN0IGNhc2UiIH0");
+        SignatureResponse signed = signatureService.sign(signRequestDto);
+
+        TimestampRequestDto requestDto = new TimestampRequestDto();
+        requestDto.setData(signRequestDto.getData());
+        requestDto.setSignature(signed.getData());
+        requestDto.setTimestamp(DateUtils2.getUTCCurrentDateTime());
+        ValidatorResponseDto response = signatureService.validate(requestDto);
+        Assert.assertEquals(SignatureConstant.SUCCESS, response.getStatus());
+        Assert.assertEquals(SignatureConstant.VALIDATION_SUCCESSFUL, response.getMessage());
+
+        requestDto.setSignature(signed.getData().substring(0, Math.max(8, signed.getData().length() / 2)));
+        SignatureFailureException exception = assertThrows(SignatureFailureException.class,
+                () -> signatureService.validate(requestDto));
+        Assert.assertEquals(SignatureErrorCode.NOT_VALID.getErrorCode(), exception.getErrorCode());
+    }
+
+    @Test
     public void testJWTVerifyV2EmptySignData() {
         JWTSignatureVerifyRequestDto verifyRequestDto = new JWTSignatureVerifyRequestDto();
         verifyRequestDto.setJwtSignatureData("");

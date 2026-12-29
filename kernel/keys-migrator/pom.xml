@@ -12,6 +12,15 @@
 	<groupId>io.mosip.kernel</groupId>
 	<artifactId>keys-migrator</artifactId>
 	<version>1.5.1-SNAPSHOT</version>
+	<name>keys-migrator</name>
+	<description>
+		HSM-to-HSM migration utility for MOSIP Key Manager. Reads wrapped Base keys
+		and HSM-resident Root/Module keys from a source keystore and re-wraps or
+		re-stores them in a destination HSM without exposing plaintext keys to
+		operators. Intended as a Kubernetes Job (Helm chart helm/key-migration-utility).
+		git-commit-id-plugin writes service-git.properties into the jar.
+		Copyright (c) 2018-2026 MOSIP. License: MPL-2.0.
+	</description>
 	<url>https://github.com/mosip/keymanager</url>
 
 	
@@ -165,6 +174,31 @@
 				</executions>
 			</plugin>
 			<plugin>
+				<groupId>pl.project13.maven</groupId>
+				<artifactId>git-commit-id-plugin</artifactId>
+				<version>4.9.10</version>
+				<executions>
+					<execution>
+						<id>get-the-git-infos</id>
+						<goals>
+							<goal>revision</goal>
+						</goals>
+						<phase>validate</phase>
+					</execution>
+				</executions>
+				<configuration>
+					<generateGitPropertiesFile>true</generateGitPropertiesFile>
+					<generateGitPropertiesFilename>${project.build.outputDirectory}/service-git.properties</generateGitPropertiesFilename>
+					<failOnNoGitDirectory>false</failOnNoGitDirectory>
+					<includeOnlyProperties>
+						<includeOnlyProperty>^git.build.(time|version)$</includeOnlyProperty>
+						<includeOnlyProperty>^git.commit.id.(abbrev|full)$</includeOnlyProperty>
+					</includeOnlyProperties>
+					<commitIdGenerationMode>full</commitIdGenerationMode>
+					<useNativeGit>true</useNativeGit>
+				</configuration>
+			</plugin>
+			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-source-plugin</artifactId>
 				<inherited>true</inherited>
@@ -237,7 +271,5 @@
 			<organizationUrl>https://github.com/mosip/keymanager</organizationUrl>
 		</developer>
 	</developers>
-	<name>Keys Migrator</name>
-	<description>To migrate encryption keys from one HSM to another HSM.</description>
 
 </project>

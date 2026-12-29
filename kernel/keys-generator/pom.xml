@@ -12,6 +12,15 @@
 	<groupId>io.mosip.kernel</groupId>
 	<artifactId>keys-generator</artifactId>
 	<version>1.5.1-SNAPSHOT</version>
+	<name>keys-generator</name>
+	<description>
+		One-shot MOSIP key bootstrap utility. Generates Root and Module keys in the
+		configured HSM or PKCS12 keystore and writes the matching key_alias / key_store
+		rows so kernel-keymanager-service can start. Intended as a Kubernetes Job
+		(Helm chart helm/keygen), not as a long-running API.
+		git-commit-id-plugin writes service-git.properties into the jar.
+		Copyright (c) 2018-2026 MOSIP. License: MPL-2.0.
+	</description>
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
@@ -210,7 +219,7 @@
 			<plugin>
 				<groupId>pl.project13.maven</groupId>
 				<artifactId>git-commit-id-plugin</artifactId>
-				<version>3.0.1</version>
+				<version>4.9.10</version>
 				<executions>
 					<execution>
 						<id>get-the-git-infos</id>
@@ -222,13 +231,14 @@
 				</executions>
 				<configuration>
 					<generateGitPropertiesFile>true</generateGitPropertiesFile>
-					<generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+					<generateGitPropertiesFilename>${project.build.outputDirectory}/service-git.properties</generateGitPropertiesFilename>
+					<failOnNoGitDirectory>false</failOnNoGitDirectory>
 					<includeOnlyProperties>
 						<includeOnlyProperty>^git.build.(time|version)$</includeOnlyProperty>
 						<includeOnlyProperty>^git.commit.id.(abbrev|full)$</includeOnlyProperty>
 					</includeOnlyProperties>
 					<commitIdGenerationMode>full</commitIdGenerationMode>
-					<dotGitDirectory>${project.basedir}/.git</dotGitDirectory>
+					<useNativeGit>true</useNativeGit>
 					<!-- <format>json</format> -->
 				</configuration>
 			</plugin>
@@ -306,7 +316,5 @@
 			<organizationUrl>https://github.com/mosip/keymanager</organizationUrl>
 		</developer>
 	</developers>
-	<name>Key generator</name>
-	<description>Key generator service to initialize and setup keys </description>
 	<url>https://github.com/mosip/keymanager</url>
 </project>

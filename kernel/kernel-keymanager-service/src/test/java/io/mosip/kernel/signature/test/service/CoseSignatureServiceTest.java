@@ -579,4 +579,28 @@ public class CoseSignatureServiceTest {
         });
         Assert.assertEquals(SignatureErrorCode.CLAIM_NOT_MATCHED.getErrorCode(), exception.getErrorCode());
     }
+
+    @Test
+    public void testCoseSignAndVerifyWithoutCoseTag() {
+        KeyPairGenerateRequestDto keyPairGenRequestDto = new KeyPairGenerateRequestDto();
+        keyPairGenRequestDto.setApplicationId("TEST");
+        keyPairGenRequestDto.setReferenceId("");
+        keymanagerService.generateMasterKey("CSR", keyPairGenRequestDto);
+
+        CoseSignRequestDto coseSignRequestDto = new CoseSignRequestDto();
+        coseSignRequestDto.setApplicationId("TEST");
+        coseSignRequestDto.setReferenceId("");
+        coseSignRequestDto.setPayload("eyAibW9kdWxlIjogImtleW1hbmFnZXIiLCAicHVycG9zZSI6ICJ0ZXN0IGNhc2UiIH0");
+        coseSignRequestDto.setIncludeCOSETag(false);
+        CoseSignResponseDto signResponse = coseSignatureService.coseSign1(coseSignRequestDto);
+        Assert.assertNotNull(signResponse.getSignedData());
+
+        CoseSignVerifyRequestDto verifyRequestDto = new CoseSignVerifyRequestDto();
+        verifyRequestDto.setApplicationId("TEST");
+        verifyRequestDto.setReferenceId("");
+        verifyRequestDto.setCoseSignedData(signResponse.getSignedData());
+        verifyRequestDto.setIsCOSETagIncluded(false);
+        CoseSignVerifyResponseDto verifyResponse = coseSignatureService.coseVerify1(verifyRequestDto);
+        Assert.assertTrue(verifyResponse.isSignatureValid());
+    }
 }

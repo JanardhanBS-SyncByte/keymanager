@@ -156,3 +156,23 @@ CREATE TABLE IF NOT EXISTS keymgr.tsp_licensekey_map (
 -- ALTER TABLE keymgr.key_store ALTER COLUMN private_key VARCHAR(2500);
 -- ALTER TABLE keymgr.ca_cert_store ALTER COLUMN cert_data VARCHAR(5000);
 -- ALTER TABLE keymgr.partner_cert_store ALTER COLUMN signed_cert_data VARCHAR(50000);
+
+CREATE TABLE IF NOT EXISTS keymgr.pqc_key_store (
+	key_id VARCHAR(64) NOT NULL PRIMARY KEY,
+	app_id VARCHAR(36) NOT NULL,
+	ref_id VARCHAR(128) NOT NULL,
+	suite VARCHAR(64) NOT NULL,
+	key_usage VARCHAR(16) NOT NULL,
+	backend VARCHAR(32) NOT NULL,
+	status_code VARCHAR(16) NOT NULL CHECK (status_code IN ('ACTIVE', 'RETIRED', 'REVOKED', 'DESTROYED')),
+	public_key VARCHAR NOT NULL,
+	private_material VARCHAR,
+	active_slot VARCHAR(64) UNIQUE,
+	key_gen_dtimes TIMESTAMP NOT NULL,
+	key_expire_dtimes TIMESTAMP NOT NULL,
+	cr_by VARCHAR(256) NOT NULL,
+	upd_by VARCHAR(256),
+	upd_dtimes TIMESTAMP,
+	CHECK ((status_code = 'ACTIVE' AND active_slot IS NOT NULL) OR (status_code <> 'ACTIVE' AND active_slot IS NULL)),
+	CHECK ((status_code = 'DESTROYED' AND private_material IS NULL) OR (status_code <> 'DESTROYED' AND private_material IS NOT NULL))
+);

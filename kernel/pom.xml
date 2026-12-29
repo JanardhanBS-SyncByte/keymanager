@@ -15,7 +15,16 @@
 	<artifactId>keymanager-parent</artifactId>
 	<packaging>pom</packaging>
 	<name>keymanager</name>
-	<description>Parent project of MOSIP Kernel Keymanager</description>
+	<description>
+		Parent reactor for the MOSIP Kernel Key Manager.
+		Builds kernel-keymanager-service (REST crypto and key lifecycle, including the
+		opt-in post-quantum subsystem), keys-generator (one-shot Root/Module/base key
+		bootstrap), and keys-migrator (HSM-to-HSM key migration).
+		Java 21, Spring Boot 4.1.1, PKCS#11 HSM abstraction, PostgreSQL schema mosip_keymgr.
+		Each service jar publishes git metadata as service-git.properties so Actuator
+		/info does not collide with git.properties from other libraries.
+		Copyright (c) 2018-2026 MOSIP. License: MPL-2.0.
+	</description>
 	<url>https://github.com/mosip/keymanager</url>
 	<properties>
 		<java.version>21</java.version>
@@ -264,7 +273,7 @@
 			<plugin>
 				<groupId>pl.project13.maven</groupId>
 				<artifactId>git-commit-id-plugin</artifactId>
-				<version>3.0.1</version>
+				<version>4.9.10</version>
 				<executions>
 					<execution>
 						<id>get-the-git-infos</id>
@@ -276,13 +285,15 @@
 				</executions>
 				<configuration>
 					<generateGitPropertiesFile>true</generateGitPropertiesFile>
-					<generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+					<generateGitPropertiesFilename>${project.build.outputDirectory}/service-git.properties</generateGitPropertiesFilename>
+					<failOnNoGitDirectory>false</failOnNoGitDirectory>
 					<includeOnlyProperties>
 						<includeOnlyProperty>^git.build.(time|version)$</includeOnlyProperty>
 						<includeOnlyProperty>^git.commit.id.(abbrev|full)$</includeOnlyProperty>
 					</includeOnlyProperties>
 					<commitIdGenerationMode>full</commitIdGenerationMode>
-					<dotGitDirectory>${project.basedir}/.git</dotGitDirectory>
+					<!-- JGit in 4.9.10 cannot read a linked worktree .git file. -->
+					<useNativeGit>true</useNativeGit>
 					<!-- <format>json</format> -->
 				</configuration>
 			</plugin>

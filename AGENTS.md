@@ -52,12 +52,12 @@ Tests use H2 in-memory DB via `src/test/resources/schema.sql` + `data.sql`. No e
 
 ## Key Technology Stack
 
-- **Java 21**, **Spring Boot 3.2.3**, **Maven 3.9.x**
+- **Java 21**, **Spring Boot 4.1.1**, **Maven 3.9.x**
 - **Database**: PostgreSQL (prod), H2 (test) via Spring Data JPA
 - **HSM**: PKCS#11 abstraction (`kernel.keymanager.hsm`), supports SoftHSM / Luna / Thales
-- **Crypto libs**: BouncyCastle 1.78.1 (`bcprov-jdk18on`, `bcpkix-jdk18on`), Nimbus JOSE+JWT 9.37.2, jose4j 0.9.6
+- **Crypto libs**: BouncyCastle 1.87 (`bcprov-jdk18on`, `bcpkix-jdk18on`), Nimbus JOSE+JWT 9.37.2, jose4j 0.9.6
 - **Other**: CBOR (1.19), Argon2 (2.11), JNA (5.13.0), cache2k (2.4.1), TSS.Java (0.3.0)
-- **API docs**: springdoc-openapi 2.6.0 (accessible at `/v1/keymanager/swagger-ui.html`)
+- **API docs**: springdoc-openapi 3.1.1 (accessible at `/v1/keymanager/swagger-ui.html`)
 
 ## Java Package Structure
 

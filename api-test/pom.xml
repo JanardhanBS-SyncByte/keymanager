@@ -6,7 +6,12 @@
 	<artifactId>apitest-keymanager</artifactId>
 	<packaging>jar</packaging>
 	<name>apitest-keymanager</name>
-	<description>API test automation for MOSIP Key Manager service</description>
+	<description>
+		API test automation for the MOSIP Key Manager service. Exercises REST
+		endpoints under /v1/keymanager against a deployed environment.
+		git-commit-id-plugin writes service-git.properties into the test jar.
+		Copyright (c) 2018-2026 MOSIP. License: MPL-2.0.
+	</description>
 	<url>https://github.com/mosip/keymanager</url>
 	<version>1.0.0-SNAPSHOT</version>
 
@@ -75,7 +80,7 @@
 		<maven.shade.plugin.version>3.2.4</maven.shade.plugin.version>
 		<maven.antrun.plugin.version>3.0.0</maven.antrun.plugin.version>
 		<maven.source.plugin.version>2.2.1</maven.source.plugin.version>
-		<git.commit.id.plugin.version>3.0.1</git.commit.id.plugin.version>
+		<git.commit.id.plugin.version>4.9.10</git.commit.id.plugin.version>
 		<fileName>${project.artifactId}-${project.version}-jar-with-dependencies</fileName>
 	</properties>
 
@@ -135,12 +140,13 @@
 							<abbrevLength>8</abbrevLength>
 							<generateGitPropertiesFile>true</generateGitPropertiesFile>
 							<generateGitPropertiesFilename>
-								${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+								${project.build.outputDirectory}/service-git.properties</generateGitPropertiesFilename>
 						</configuration>
 					</execution>
 				</executions>
 				<configuration>
-					<dotGitDirectory>${project.basedir}/.git</dotGitDirectory>
+					<failOnNoGitDirectory>false</failOnNoGitDirectory>
+					<useNativeGit>true</useNativeGit>
 				</configuration>
 			</plugin>
 			<plugin>
